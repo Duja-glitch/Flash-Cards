@@ -1,0 +1,399 @@
+ody {  
+        font-family: 'Inter', sans-serif;  
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);  
+        min-height: 100vh;  
+    }  
+
+    /* 3D Flip Animation Styles */  
+    .scene {  
+        perspective: 1000px;  
+    }  
+
+    .card-inner {  
+        position: relative;  
+        width: 100%;  
+        height: 100%;  
+        text-align: center;  
+        transition: transform 0.6s;  
+        transform-style: preserve-3d;  
+        cursor: pointer;  
+    }  
+
+    .card.is-flipped .card-inner {  
+        transform: rotateY(180deg);  
+    }  
+
+    .card-face {  
+        position: absolute;  
+        width: 100%;  
+        height: 100%;  
+        -webkit-backface-visibility: hidden;  
+        backface-visibility: hidden;  
+        border-radius: 1rem;  
+        display: flex;  
+        flex-direction: column;  
+        align-items: center;  
+        justify-content: center;  
+        padding: 2rem;  
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);  
+        background-color: white;  
+        overflow-y: auto;  
+    }  
+
+    .card-face-back {  
+        background-color: #f0fdf4; /* Light green for answer */  
+        transform: rotateY(180deg);  
+        border: 2px solid #86efac;  
+    }  
+
+    .card-face-front {  
+        background-color: #ffffff;  
+        border: 2px solid #e2e8f0;  
+    }  
+
+    /* Scrollbar for long content */  
+    .card-face::-webkit-scrollbar {  
+        width: 8px;  
+    }  
+    .card-face::-webkit-scrollbar-track {  
+        background: transparent;  
+    }  
+    .card-face::-webkit-scrollbar-thumb {  
+        background-color: #cbd5e1;  
+        border-radius: 20px;  
+    }  
+</style>
+
+</head>  
+<body class="text-slate-800 flex flex-col items-center py-8 px-4">  <!-- Header -->  
+<header class="w-full max-w-2xl flex justify-between items-center mb-8">  
+    <div>  
+        <h1 class="text-3xl font-bold text-slate-800"><i class="fas fa-brain text-indigo-600 mr-2"></i>Brain Metabolism</h1>  
+        <p class="text-slate-600 text-sm mt-1">35 Flashcards based on your lecture</p>  
+    </div>  
+    <div class="text-right">  
+        <span id="progress-text" class="font-semibold text-indigo-600">Card 1 / 35</span>  
+    </div>  
+</header>  
+
+<!-- Main Card Display -->  
+<main class="w-full max-w-xl mb-8 scene h-80 sm:h-96">  
+    <div id="flashcard" class="card w-full h-full relative" onclick="toggleFlip()">  
+        <div class="card-inner w-full h-full">  
+            <!-- Front -->  
+            <div class="card-face card-face-front">  
+                <span class="absolute top-4 left-4 text-xs font-bold text-slate-400 uppercase tracking-wide">Question</span>  
+                <div id="card-front-text" class="text-xl font-semibold text-slate-800 px-4">  
+                    Loading...  
+                </div>  
+                <p class="text-xs text-slate-400 absolute bottom-4 animate-pulse">Tap to flip</p>  
+            </div>  
+              
+            <!-- Back -->  
+            <div class="card-face card-face-back">  
+                <span class="absolute top-4 left-4 text-xs font-bold text-green-600 uppercase tracking-wide">Answer</span>  
+                <div id="card-back-text" class="text-xl font-medium text-slate-800 px-4">  
+                    Loading...  
+                </div>  
+            </div>  
+        </div>  
+    </div>  
+</main>  
+
+<!-- Navigation Controls -->  
+<div class="flex gap-4 mb-10">  
+    <button onclick="prevCard()" class="bg-white hover:bg-slate-50 text-slate-700 font-semibold py-3 px-6 rounded-full shadow-md transition transform hover:-translate-y-1 active:scale-95 border border-slate-200">  
+        <i class="fas fa-arrow-left mr-2"></i> Prev  
+    </button>  
+    <button onclick="toggleFlip()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-8 rounded-full shadow-lg shadow-indigo-200 transition transform hover:-translate-y-1 active:scale-95">  
+        <i class="fas fa-sync-alt mr-2"></i> Flip  
+    </button>  
+    <button onclick="nextCard()" class="bg-white hover:bg-slate-50 text-slate-700 font-semibold py-3 px-6 rounded-full shadow-md transition transform hover:-translate-y-1 active:scale-95 border border-slate-200">  
+        Next <i class="fas fa-arrow-right ml-2"></i>  
+    </button>  
+</div>  
+
+<!-- Management Section -->  
+<section class="w-full max-w-2xl bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden">  
+    <div class="bg-slate-50 p-4 border-b border-slate-100 flex justify-between items-center">  
+        <h2 class="font-bold text-lg text-slate-700">Deck Management</h2>  
+        <button onclick="resetDeck()" class="text-xs text-red-500 hover:text-red-700 font-semibold">Reset to Lecture Default</button>  
+    </div>  
+
+    <!-- Add New Card Form -->  
+    <div class="p-6 border-b border-slate-100 bg-white">  
+        <h3 class="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-4">Add Custom Card</h3>  
+        <div class="flex flex-col sm:flex-row gap-4">  
+            <div class="flex-1">  
+                <input type="text" id="new-front" placeholder="Question" class="w-full p-3 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">  
+            </div>  
+            <div class="flex-1">  
+                <input type="text" id="new-back" placeholder="Answer" class="w-full p-3 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">  
+            </div>  
+            <button onclick="addCard()" class="bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-6 rounded-lg transition shadow-md whitespace-nowrap">  
+                <i class="fas fa-plus"></i> Add  
+            </button>  
+        </div>  
+    </div>  
+
+    <!-- Card List -->  
+    <div class="bg-slate-50 max-h-64 overflow-y-auto p-2" id="card-list">  
+        <!-- Cards rendered here JS -->  
+    </div>  
+</section>  
+
+<script>  
+    // State  
+    let cards = [];  
+    let currentIndex = 0;  
+    const storageKey = 'brainMetabolism_deck_v1';  
+
+    // 35 Flashcards based on the Brain Metabolism Lecture  
+    const defaultCards = [  
+        { id: 1, front: "What are the 3 main energy consumers in the brain?", back: "1. Excitation and Conduction (electrical activity)\n2. Chemical processes to derive electrical energy\n3. Active transport of ions (maintaining membrane potentials)" },  
+        { id: 2, front: "What are the core components of the Blood-Brain Barrier (BBB)?", back: "Endothelial Cells (tight junctions), Astrocyte End-feet, and Pericytes." },  
+        { id: 3, front: "Which proteins form tight junctions in BBB Endothelial Cells?", back: "Claudins, Occludin, and JAMs (Junctional Adhesion Molecules)." },  
+        { id: 4, front: "What is the function of Astrocyte End-feet in the BBB?", back: "They provide biochemical support, signaling, and help maintain barrier integrity." },  
+        { id: 5, front: "What is Carrier-Mediated Transport (CMT) in the BBB?", back: "Specific proteins actively bringing nutrients in, such as GLUT1 for glucose and LAT1 for amino acids." },  
+        { id: 6, front: "What is the function of Efflux Pumps (e.g., P-glycoprotein) in the BBB?", back: "They actively pump toxins and xenobiotics back out of the brain into the blood." },  
+        { id: 7, front: "How do gases like O2 and CO2 cross the BBB?", back: "Via passive diffusion (because they are lipid-soluble)." },  
+        { id: 8, front: "What is the major substrate for energy production in cerebral tissue?", back: "Glucose." },  
+        { id: 9, front: "Does cerebral tissue require insulin for glucose uptake?", back: "No, insulin is not required for glucose uptake by cerebral tissue." },  
+        { id: 10, front: "How much glycogen is stored in cerebral tissue?", back: "About 0.1% (very small amount, used only for very short duration during low blood glucose)." },  
+        { id: 11, front: "Can Mannose be used as a substrate for brain energy?", back: "Yes, it crosses the BBB and converts to Fructose-6-Phosphate, but it is not normally present in blood." },  
+        { id: 12, front: "Why can't Fructose, Galactose, Lactate, and Pyruvate directly serve as primary brain substrates?", back: "Because they have limited permeability across the Blood-Brain Barrier." },  
+        { id: 13, front: "When are Lactate and Pyruvate useful for cerebral metabolism?", back: "Only when they are formed *within* the BBB (not from the blood)." },  
+        { id: 14, front: "What types of glycolysis occur in cerebral tissue?", back: "Both Aerobic and Anaerobic Glycolysis." },  
+        { id: 15, front: "What is the main purpose of the HMP shunt in cerebral tissue?", back: "Production of NADPH, which is required for the biosynthesis of Fatty acids and Steroids." },  
+        { id: 16, front: "How does the liver support brain metabolism regarding non-glucose sugars?", back: "The liver converts Maltose, Fructose, and Galactose into Glucose via Gluconeogenesis, raising blood glucose for the brain." },  
+        { id: 17, front: "The brain represents 2-3% of body weight but utilizes what % of total Oxygen?", back: "20 to 25%." },  
+        { id: 18, front: "In children up to 4 years old, the brain utilizes what % of total Oxygen?", back: "About 50%." },  
+        { id: 19, front: "How does Oxygen usage compare between Grey matter and White matter?", back: "Grey matter utilizes about twice as much Oxygen as White matter." },  
+        { id: 20, front: "Does sleep significantly reduce cerebral Oxygen uptake?", back: "No, sleep reduces it by only about 3%." },  
+        { id: 21, front: "What happens to consciousness if cerebral blood flow is interrupted?", back: "Consciousness is lost (because O2 storage is extremely small)." },  
+        { id: 22, front: "List 3 conditions that reduce cerebral Oxygen uptake and depress consciousness.", back: "1. Insulin-induced hypoglycemia\n2. Diabetic coma\n3. Cerebral tumors (also Uremia, Hepatic coma)." },  
+        { id: 23, front: "What are Mixed Functional Oxygenases used for in the brain?", back: "Biosynthesis of Neurotransmitters and biologically active compounds." },  
+        { id: 24, front: "Which free amino acid is found in the highest concentration in the brain?", back: "Glutamate." },  
+        { id: 25, front: "List two unusual amino acids found in cerebral tissue.", back: "GABA (Gamma-Aminobutyrate), N-Acetyl-Aspartate, or Cystathionine." },  
+        { id: 26, front: "What is the function of GABA?", back: "It is an inhibitory neurotransmitter that increases Chloride ion passage through postsynaptic membranes." },  
+        { id: 27, front: "What are the 3 metabolic roles of Glutamate in the brain?", back: "1. Biosynthesis of GABA\n2. Detoxification of Ammonia\n3. Neurotransmitter." },  
+        { id: 28, front: "What % of brain dry weight is lipids?", back: "50%." },  
+        { id: 29, front: "Which specific fatty acids are rich in the brain?", back: "Long-chain polyunsaturated fatty acids (LC-PUFAs), specifically Arachidonic acid (AA) and Docosahexaenoic acid (DHA)." },  
+        { id: 30, front: "Why is Cholesterol essential for neurons?", back: "It is vital for synaptic vesicle exocytosis, neuronal activity, and neurotransmission." },  
+        { id: 31, front: "What neurological diseases are linked to cholesterol deficits?", back: "Niemann-Pick C disease and Parkinson's disease." },  
+        { id: 32, front: "What is the role of Apolipoprotein E (ApoE) in the brain?", back: "It plays a major role in glia-neuronal lipid metabolism and acts as a ligand for multiple neuronal receptors." },  
+        { id: 33, front: "What happens to Oxidative Phosphorylation during hypoxia?", back: "It slows down drastically." },  
+        { id: 34, front: "What is the Pasteur effect in the context of brain hypoxia?", back: "The increase in Glycolysis and Lactic acid production due to the inhibition of aerobic metabolism (O2 deficiency)." },  
+        { id: 35, front: "What happens to spinal fluid during hypoxia?", back: "Lactate levels gradually increase (due to increased anaerobic glycolysis)." }  
+    ];  
+
+    // Initialization  
+    function init() {  
+        loadCards();  
+        renderCurrentCard();  
+        renderCardList();  
+    }  
+
+    // --- Core Logic ---  
+
+    function loadCards() {  
+        const stored = localStorage.getItem(storageKey);  
+        if (stored) {  
+            cards = JSON.parse(stored);  
+        } else {  
+            cards = [...defaultCards];  
+            saveCards();  
+        }  
+    }  
+
+    function saveCards() {  
+        localStorage.setItem(storageKey, JSON.stringify(cards));  
+        renderCardList();  
+        updateProgress();  
+    }  
+
+    function resetDeck() {  
+        if(confirm('Are you sure you want to reset to the lecture defaults? All custom cards will be lost.')){  
+            cards = [...defaultCards];  
+            currentIndex = 0;  
+            saveCards();  
+            renderCurrentCard();  
+              
+            // Reset flip state if flipped  
+            const cardEl = document.getElementById('flashcard');  
+            cardEl.classList.remove('is-flipped');  
+        }  
+    }  
+
+    // --- Interaction ---  
+
+    function toggleFlip() {  
+        const card = document.getElementById('flashcard');  
+        card.classList.toggle('is-flipped');  
+    }  
+
+    function nextCard() {  
+        if (cards.length === 0) return;  
+          
+        // Unflip first  
+        const cardEl = document.getElementById('flashcard');  
+        if (cardEl.classList.contains('is-flipped')) {  
+            cardEl.classList.remove('is-flipped');  
+            // Wait for animation to finish halfway before changing content for smoothness  
+            setTimeout(() => {  
+                currentIndex = (currentIndex + 1) % cards.length;  
+                renderCurrentCard();  
+            }, 300);  
+        } else {  
+            currentIndex = (currentIndex + 1) % cards.length;  
+            renderCurrentCard();  
+        }  
+    }  
+
+    function prevCard() {  
+        if (cards.length === 0) return;  
+
+        const cardEl = document.getElementById('flashcard');  
+        if (cardEl.classList.contains('is-flipped')) {  
+            cardEl.classList.remove('is-flipped');  
+            setTimeout(() => {  
+                currentIndex = (currentIndex - 1 + cards.length) % cards.length;  
+                renderCurrentCard();  
+            }, 300);  
+        } else {  
+            currentIndex = (currentIndex - 1 + cards.length) % cards.length;  
+            renderCurrentCard();  
+        }  
+    }  
+
+    function addCard() {  
+        const frontInput = document.getElementById('new-front');  
+        const backInput = document.getElementById('new-back');  
+        const frontText = frontInput.value.trim();  
+        const backText = backInput.value.trim();  
+
+        if (!frontText || !backText) {  
+            // Shake input fields visual cue  
+            if(!frontText) frontInput.classList.add('ring-2', 'ring-red-500');  
+            if(!backText) backInput.classList.add('ring-2', 'ring-red-500');  
+            setTimeout(() => {  
+                frontInput.classList.remove('ring-2', 'ring-red-500');  
+                backInput.classList.remove('ring-2', 'ring-red-500');  
+            }, 500);  
+            return;  
+        }  
+
+        const newCard = {  
+            id: Date.now(),  
+            front: frontText,  
+            back: backText  
+        };  
+
+        cards.push(newCard);  
+        saveCards();  
+
+        // Clear inputs  
+        frontInput.value = '';  
+        backInput.value = '';  
+          
+        // If this was the first card added after empty state  
+        if (cards.length === 1) {  
+            currentIndex = 0;  
+            renderCurrentCard();  
+        }  
+    }  
+
+    function deleteCard(id) {  
+        if (cards.length <= 1) {  
+            if(!confirm("This is your last card. Delete it?")) return;  
+        }  
+
+        const indexToDelete = cards.findIndex(c => c.id === id);  
+        if (indexToDelete === -1) return;  
+
+        cards.splice(indexToDelete, 1);  
+
+        if (currentIndex >= cards.length) {  
+            currentIndex = cards.length - 1;  
+        }  
+        if (currentIndex < 0) currentIndex = 0;   
+
+        saveCards();  
+        renderCurrentCard();  
+    }  
+
+    function updateProgress() {  
+        const progressEl = document.getElementById('progress-text');  
+        if(cards.length > 0) {  
+             progressEl.innerText = `Card ${currentIndex + 1} / ${cards.length}`;  
+        } else {  
+             progressEl.innerText = `0 / 0`;  
+        }  
+    }  
+
+    // --- Rendering ---  
+
+    function renderCurrentCard() {  
+        const frontEl = document.getElementById('card-front-text');  
+        const backEl = document.getElementById('card-back-text');  
+          
+        if (cards.length === 0) {  
+            frontEl.innerText = "No cards available";  
+            backEl.innerText = "Add a card below!";  
+            updateProgress();  
+            return;  
+        }  
+
+        const currentCard = cards[currentIndex];  
+        frontEl.innerText = currentCard.front;  
+        backEl.innerText = currentCard.back;  
+        updateProgress();  
+    }  
+
+    function renderCardList() {  
+        const listContainer = document.getElementById('card-list');  
+        listContainer.innerHTML = '';  
+
+        if (cards.length === 0) {  
+            listContainer.innerHTML = '<div class="p-4 text-center text-slate-400 text-sm">No cards in deck. Add one above!</div>';  
+            return;  
+        }  
+
+        cards.forEach((card, index) => {  
+            const item = document.createElement('div');  
+            item.className = `flex justify-between items-center bg-white p-3 mb-2 rounded border border-slate-200 shadow-sm ${index === currentIndex ? 'border-l-4 border-l-indigo-500' : ''}`;  
+              
+            // Truncate text for list view  
+            const truncFront = card.front.length > 30 ? card.front.substring(0, 30) + '...' : card.front;  
+            const truncBack = card.back.length > 30 ? card.back.substring(0, 30) + '...' : card.back;  
+
+            item.innerHTML = `  
+                <div class="flex-1 cursor-pointer" onclick="jumpToCard(${index})">  
+                    <div class="font-semibold text-slate-700 text-sm">${truncFront}</div>  
+                    <div class="text-xs text-slate-500">${truncBack}</div>  
+                </div>  
+                <button onclick="deleteCard(${card.id})" class="ml-4 text-slate-400 hover:text-red-500 transition p-2">  
+                    <i class="fas fa-trash-alt"></i>  
+                </button>  
+            `;  
+            listContainer.appendChild(item);  
+        });  
+    }  
+
+    function jumpToCard(index) {  
+        currentIndex = index;  
+        renderCurrentCard();  
+        renderCardList();  
+          
+        const cardEl = document.getElementById('flashcard');  
+        cardEl.classList.remove('is-flipped');  
+          
+        window.scrollTo({ top: 0, behavior: 'smooth' });  
+    }  
+
+    // Start  
+    init();  
+</script>
+
+</body>  
+</html>  
